@@ -394,13 +394,13 @@
     <div class="nota mal"><svg class="ic"><use href="#i-alert"/></svg><span><b>Tampoco seas tú el delincuente.</b> Entrar a la cuenta de otra persona sin permiso, difundir fotos íntimas de alguien o prestar tu cuenta bancaria a desconocidos son delitos en Ecuador.</span></div>
 
     <h3 class="sub">Tu diploma</h3>
-    <div class="campo"><input id="nom" type="text" placeholder="Escribe tu nombre" maxlength="40" aria-label="Tu nombre"></div>
+    <div class="campo"><input id="nom" type="text" placeholder="Pon tu nombre aquí" maxlength="40" aria-label="Tu nombre"></div>
     <div class="diploma">
       <svg class="ic medalla" aria-hidden="true"><use href="#i-medal"/></svg>
       <p class="de">Certificado de</p>
       <h3>Detective Digital</h3>
       <div style="color:#b8c1e0;margin-bottom:4px">otorgado a</div>
-      <div class="nombre" id="dnom">Tu nombre</div>
+      <div class="nombre" id="dnom">Pon tu nombre</div>
       <div class="estrellas" id="dest"></div>
       <div id="dmsg" style="font-weight:600"></div>
     </div>
@@ -718,7 +718,7 @@ async function nodo(k) {
 function iniChat() { $("chat").innerHTML = ""; nodo("ini"); }
 
 /* ---------- Diploma ---------- */
-$("nom").addEventListener("input", e => $("dnom").textContent = e.target.value.trim() || "Tu nombre");
+$("nom").addEventListener("input", e => $("dnom").textContent = e.target.value.trim() || "Pon tu nombre");
 
 /* ---------- Inicio ---------- */
 const h = location.hash.slice(1);
