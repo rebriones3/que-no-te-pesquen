@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1e1b4b">
+<title>¡Que no te pesquen! – Misiones de ciberseguridad</title>
+<style>
+  :root{
+    --ink:#0f172a; --muted:#64748b; --bg:#eef2f7; --card:#fff;
+    --indigo:#4f46e5; --cyan:#06b6d4; --verde:#16a34a; --rojo:#dc2626; --amar:#f59e0b;
+    --r:18px; --sh:0 6px 20px rgba(15,23,42,.08);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:system-ui,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+  button{font:inherit;cursor:pointer}
+  /* ---------- Portada ---------- */
+  .hero{position:relative;overflow:hidden;color:#fff;text-align:center;padding:46px 20px 70px;
+    background:radial-gradient(circle at 20% 10%,#7c3aed 0,transparent 45%),radial-gradient(circle at 90% 80%,#06b6d4 0,transparent 45%),linear-gradient(160deg,#1e1b4b,#312e81)}
+  .hero .pez{font-size:70px;display:inline-block;animation:nadar 3s ease-in-out infinite}
+  @keyframes nadar{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-12px) rotate(6deg)}}
+  .hero h1{font-size:clamp(1.9rem,7vw,2.8rem);margin:8px 0 6px;line-height:1.1;letter-spacing:-.5px}
+  .hero p{margin:0 auto;max-width:440px;opacity:.9}
+  .hero .cta{display:inline-block;margin-top:20px;background:#fff;color:#312e81;font-weight:800;padding:14px 26px;border-radius:40px;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.25);animation:latido 2s infinite}
+  @keyframes latido{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+  .ola{position:absolute;bottom:-1px;left:0;width:100%;height:40px}
+  /* ---------- Barra de progreso ---------- */
+  .top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);box-shadow:0 2px 10px rgba(0,0,0,.06);padding:8px 14px}
+  .top .fila{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:10px;font-weight:700;font-size:.9rem}
+  .prog{flex:1;height:12px;background:#e2e8f0;border-radius:8px;overflow:hidden}
+  .prog div{height:100%;width:0;background:linear-gradient(90deg,var(--indigo),var(--cyan));border-radius:8px;transition:width .6s cubic-bezier(.3,1.4,.6,1)}
+  .chips{max-width:720px;margin:6px auto 0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chips a{flex:none;text-decoration:none;font-size:.78rem;font-weight:700;color:#475569;background:#f1f5f9;border-radius:20px;padding:4px 10px;border:2px solid transparent}
+  .chips a.hecho{background:#dcfce7;color:#166534}
+  /* ---------- Misiones ---------- */
+  main{max-width:720px;margin:0 auto;padding:10px 14px 40px}
+  .mision{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:20px 18px;margin:18px 0;position:relative;scroll-margin-top:90px;opacity:0;transform:translateY(24px);transition:.5s}
+  .mision.ver{opacity:1;transform:none}
+  .mision.hecha{outline:3px solid #86efac}
+  .cab{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+  .num{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:1.4rem;color:#fff;background:linear-gradient(135deg,var(--indigo),var(--cyan))}
+  .cab h2{margin:0;font-size:1.25rem;line-height:1.2}
+  .cab small{display:block;color:var(--muted);font-weight:600;font-size:.78rem;text-transform:uppercase;letter-spacing:.5px}
+  .sello{position:absolute;top:14px;right:14px;background:var(--verde);color:#fff;font-weight:800;font-size:.75rem;padding:4px 10px;border-radius:20px;transform:scale(0);transition:.4s cubic-bezier(.3,1.6,.6,1)}
+  .hecha .sello{transform:scale(1)}
+  .ayuda{color:var(--muted);font-size:.92rem;margin:4px 0 12px}
+  .btn{border:0;border-radius:14px;padding:13px 18px;font-weight:800;color:#fff;background:var(--indigo);box-shadow:0 4px 0 #3730a3;transition:transform .1s}
+  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #3730a3}
+  .btn.sec{background:#e2e8f0;color:var(--ink);box-shadow:0 4px 0 #cbd5e1}
+  .nota{border-radius:12px;padding:11px 13px;margin:10px 0;font-size:.95rem}
+  .nota.ok{background:#dcfce7;border-left:5px solid var(--verde)}
+  .nota.mal{background:#fee2e2;border-left:5px solid var(--rojo)}
+  .nota.info{background:#e0e7ff;border-left:5px solid var(--indigo)}
+  .oculto{display:none!important}
+  /* M1: tarjetas que giran */
+  .cartas{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px}
+  .carta{height:130px;perspective:800px;border:0;background:none;padding:0}
+  .carta .in{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
+  .carta.vuelta .in{transform:rotateY(180deg)}
+  .cara{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;text-align:center}
+  .frente{background:linear-gradient(135deg,#6366f1,#06b6d4);color:#fff;font-weight:800;font-size:1.1rem}
+  .frente span{font-size:2rem}
+  .atras{background:#fef3c7;color:#78350f;transform:rotateY(180deg);font-size:.85rem;font-weight:600}
+  .atras b{font-size:1rem;color:#b45309}
+  /* M2: caza señales */
+  .sms{background:#f1f5f9;border-radius:18px 18px 18px 4px;padding:14px;font-size:1.05rem;line-height:1.7}
+  .sms .de{font-size:.8rem;color:var(--muted);font-weight:700}
+  .f{border-radius:6px;padding:1px 2px;cursor:pointer;border-bottom:2px dotted #94a3b8;transition:.2s}
+  .f.si{background:#fecaca;border-bottom-color:var(--rojo);animation:pop .35s}
+  @keyframes pop{50%{transform:scale(1.15)}}
+  .contador{font-weight:800;color:var(--indigo)}
+  .pistas{list-style:none;padding:0;margin:8px 0 0}
+  .pistas li{background:#fff7ed;border-radius:10px;padding:7px 10px;margin:5px 0;font-size:.9rem;animation:entra .4s}
+  @keyframes entra{from{opacity:0;transform:translateX(-12px)}}
+  /* M3: enlaces */
+  .opciones{display:grid;gap:9px}
+  .op{text-align:left;background:#f8fafc;border:2px solid #e2e8f0;border-radius:14px;padding:12px;font-family:Consolas,monospace;font-size:.88rem;word-break:break-all;transition:.2s}
+  .op:hover{border-color:var(--indigo)}
+  .op.bien{background:#dcfce7;border-color:var(--verde)}
+  .op.malo{background:#fee2e2;border-color:var(--rojo)}
+  .op .dom{background:#fde68a;border-radius:4px;padding:0 2px}
+  .op .dime{display:block;font-family:system-ui;font-size:.8rem;margin-top:4px;color:#334155}
+  .ronda{font-size:.85rem;font-weight:700;color:var(--muted)}
+  /* M4: deslizar */
+  .mesa{position:relative;height:250px;margin:6px 0 12px}
+  .tarj{position:absolute;inset:0;background:#fff;border:2px solid #e2e8f0;border-radius:22px;box-shadow:var(--sh);padding:18px;touch-action:none;user-select:none;display:flex;flex-direction:column;cursor:grab}
+  .tarj .app{display:flex;align-items:center;gap:8px;font-size:.82rem;color:var(--muted);font-weight:700}
+  .tarj .app i{font-style:normal;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:#22c55e;color:#fff;font-size:1rem}
+  .tarj .txt{flex:1;display:flex;align-items:center;font-size:1.08rem;font-weight:600;margin-top:8px}
+  .tarj .sel{position:absolute;top:16px;font-weight:900;font-size:1.4rem;padding:2px 10px;border:4px solid;border-radius:10px;opacity:0}
+  .sel.r{right:16px;color:var(--verde);transform:rotate(12deg)} .sel.l{left:16px;color:var(--rojo);transform:rotate(-12deg)}
+  .guia{display:flex;justify-content:space-between;font-size:.8rem;font-weight:700;color:var(--muted)}
+  .dosbtn{display:flex;gap:10px}
+  .dosbtn button{flex:1;font-size:1.05rem}
+  .rojo{background:var(--rojo)!important;box-shadow:0 4px 0 #991b1b!important}
+  .verde{background:var(--verde)!important;box-shadow:0 4px 0 #166534!important}
+  /* M5: bandeja */
+  .bandeja{display:grid;gap:8px}
+  .correo{display:flex;align-items:center;gap:10px;background:#f8fafc;border:2px solid #e2e8f0;border-radius:14px;padding:10px 12px;text-align:left;transition:.2s}
+  .correo .av{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:1.2rem;background:#e0e7ff}
+  .correo .cu{flex:1;font-size:.9rem}
+  .correo .cu b{display:block;font-size:.85rem}
+  .correo .mk{flex:none;font-size:1.3rem;opacity:.25}
+  .correo.marcado{background:#fff1f2;border-color:#fda4af}
+  .correo.marcado .mk{opacity:1}
+  .correo.acierto{border-color:var(--verde)} .correo.error{border-color:var(--rojo);animation:tiembla .4s}
+  @keyframes tiembla{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+  /* M6: contraseña */
+  .campo{display:flex;gap:8px}
+  .campo input{flex:1;min-width:0;padding:13px;font-size:1.05rem;border:2px solid #cbd5e1;border-radius:14px;outline:none}
+  .campo input:focus{border-color:var(--indigo)}
+  .medidor{height:16px;background:#e2e8f0;border-radius:10px;overflow:hidden;margin:12px 0 6px}
+  .medidor div{height:100%;width:0;transition:width .4s,background .4s}
+  .nivel{display:flex;justify-content:space-between;font-weight:800}
+  .tiempo{font-size:1.05rem;margin:6px 0;text-align:center;background:#f1f5f9;border-radius:12px;padding:10px}
+  .tiempo b{font-size:1.25rem;color:var(--indigo)}
+  .checks{list-style:none;padding:0;margin:8px 0;display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:.85rem}
+  .checks li::before{content:"✘ ";color:var(--rojo);font-weight:800}
+  .checks li.ok::before{content:"✔ ";color:var(--verde)}
+  .gen{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}
+  .gen code{flex:1;min-width:200px;background:#1e1b4b;color:#a5f3fc;border-radius:12px;padding:12px;font-size:1rem;text-align:center;word-break:break-all}
+  /* M7: chat */
+  .tel{background:#e5ddd5;border-radius:20px;overflow:hidden;border:2px solid #d6cfc7}
+  .tel .barra{background:#075e54;color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px;font-weight:700}
+  .tel .barra i{font-style:normal;width:34px;height:34px;border-radius:50%;background:#fbbf24;display:grid;place-items:center}
+  .tel .barra small{display:block;font-weight:400;opacity:.8;font-size:.75rem}
+  .chat{height:300px;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:6px}
+  .b{max-width:82%;padding:8px 11px;border-radius:12px;font-size:.95rem;box-shadow:0 1px 1px rgba(0,0,0,.1);animation:entra2 .3s}
+  @keyframes entra2{from{opacity:0;transform:translateY(8px)}}
+  .b.el{background:#fff;align-self:flex-start;border-top-left-radius:2px}
+  .b.yo{background:#dcf8c6;align-self:flex-end;border-top-right-radius:2px}
+  .b.sis{align-self:center;background:#fff8c5;font-size:.85rem;text-align:center;max-width:95%}
+  .escribe{align-self:flex-start;background:#fff;border-radius:12px;padding:8px 12px}
+  .escribe span{display:inline-block;width:7px;height:7px;margin:0 1px;background:#94a3b8;border-radius:50%;animation:pt 1s infinite}
+  .escribe span:nth-child(2){animation-delay:.15s}.escribe span:nth-child(3){animation-delay:.3s}
+  @keyframes pt{50%{transform:translateY(-5px)}}
+  .resp{display:grid;gap:7px;padding:10px;background:#f0f0f0}
+  .resp button{background:#fff;border:2px solid #cbd5e1;border-radius:14px;padding:10px;text-align:left;font-weight:600}
+  .resp button:hover{border-color:#075e54}
+  /* Final */
+  .pasos{counter-reset:p;list-style:none;padding:0;margin:0}
+  .pasos li{counter-increment:p;display:flex;gap:10px;align-items:flex-start;margin:8px 0}
+  .pasos li::before{content:counter(p);flex:none;width:28px;height:28px;border-radius:50%;background:var(--indigo);color:#fff;display:grid;place-items:center;font-weight:800;font-size:.9rem}
+  .diploma{margin-top:14px;border-radius:20px;padding:22px;text-align:center;color:#fff;background:linear-gradient(135deg,#312e81,#7c3aed 60%,#06b6d4);position:relative;overflow:hidden}
+  .diploma .medalla{font-size:60px;animation:nadar 3s infinite}
+  .diploma h3{margin:4px 0;font-size:1.5rem}
+  .diploma .nombre{font-size:1.4rem;font-weight:900;border-bottom:2px dashed rgba(255,255,255,.6);display:inline-block;padding:0 10px;min-width:180px}
+  .diploma .estrellas{font-size:1.6rem;letter-spacing:4px;margin:8px 0}
+  .lema{text-align:center;font-weight:800;font-size:1.15rem;color:#312e81;margin:18px 6px}
+  footer{text-align:center;font-size:.82rem;color:var(--muted);padding:10px 10px 40px}
+  footer button{background:none;border:0;color:var(--indigo);text-decoration:underline;font-size:.82rem}
+  /* Aviso y confeti */
+  .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,250%);background:#0f172a;color:#fff;padding:12px 20px;border-radius:30px;font-weight:800;z-index:50;transition:.45s cubic-bezier(.3,1.5,.6,1);white-space:nowrap}
+  .toast.on{transform:translate(-50%,0)}
+  .conf{position:fixed;top:-30px;z-index:60;pointer-events:none;font-size:22px;animation:cae linear forwards}
+  @keyframes cae{to{transform:translateY(110vh) rotate(720deg)}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="pez">🐟</div>
+  <h1>¡Que no te pesquen!</h1>
+  <p>Completa las <b>7 misiones</b>, aprende a detectar estafas por internet y gana tu diploma de <b>Detective Digital</b> 🕵️</p>
+  <a class="cta" href="#m1">¡Empezar misión! 🚀</a>
+  <svg class="ola" viewBox="0 0 1440 80" preserveAspectRatio="none"><path fill="#eef2f7" d="M0,40 C240,90 480,0 720,30 C960,60 1200,10 1440,40 L1440,80 L0,80 Z"/></svg>
+</header>
+
+<div class="top">
+  <div class="fila"><span>🏅</span><div class="prog"><div id="barra"></div></div><span id="cuenta">0/7</span></div>
+  <nav class="chips" id="chips"></nav>
+</div>
+
+<main>
+
+<!-- MISIÓN 1 -->
+<section class="mision" id="m1" data-t="Las 5 P">
+  <span class="sello">✔ Cumplida</span>
+  <div class="cab"><div class="num">🎣</div><div><small>Misión 1</small><h2>¿Qué es el phishing?</h2></div></div>
+  <p>Es cuando alguien <b>se hace pasar por otra persona o empresa</b> (tu banco, Facebook, la ANT, un familiar) para que le entregues tu <b>contraseña, tu código o tu dinero</b>. Te lanzan un anzuelo… y esperan que muerdas.</p>
+  <p class="ayuda">👆 Toca las 5 tarjetas para descubrir las <b>5 P de alerta</b>.</p>
+  <div class="cartas" id="cartas"></div>
+</section>
+
+<!-- MISIÓN 2 -->
+<section class="mision" id="m2" data-t="Caza señales">
+  <span class="sello">✔ Cumplida</span>
+  <div class="cab"><div class="num">🔍</div><div><small>Misión 2</small><h2>Caza las señales de alerta</h2></div></div>
+  <p class="ayuda">Este mensaje es una estafa. Toca las <b>5 partes sospechosas</b>. Encontradas: <span class="contador" id="c2">0/5</span></p>
+  <div class="sms">
+    <div class="de">📩 SMS · 0987 654 321</div>
+    BANCO: <span class="f" data-p="Saludo genérico: tu banco conoce tu nombre.">Estimado cliente</span>, su cuenta <span class="f" data-p="Falta de ortografía: 'sera' va con tilde. Las empresas serias revisan sus mensajes.">sera</span> <span class="f" data-p="PRISA: te asustan para que no pienses.">BLOQUEADA en 10 minutos</span>. Para evitarlo ingrese <span class="f" data-p="PIDE DATOS: ningún banco te pide clave ni códigos por mensaje.">su clave y el código que le llegará por SMS</span> en: <span class="f" data-p="PÁGINA RARA: no es la página oficial del banco.">banco-seguro-ec.com/verificar</span>
+  </div>
+  <ul class="pistas" id="p2"></ul>
+</section>
+
+<!-- MISIÓN 3 -->
+<section class="mision" id="m3" data-t="Enlaces">
+  <span class="sello">✔ Cumplida</span>
+  <div class="cab"><div class="num">🔗</div><div><small>Misión 3</small><h2>¿Cuál enlace es el real?</h2></div></div>
+  <div class="nota info">💡 <b>Truco:</b> mira el nombre que está <b>justo antes de la primera "/"</b>. Ese es el sitio de verdad. Y ojo: <b>el candado 🔒 no garantiza que sea seguro</b>.</div>
+  <p class="ronda" id="r3"></p>
+  <p id="q3" style="font-weight:700;margin:4px 0 8px"></p>
+  <div class="opciones" id="o3"></div>
+  <div id="e3"></div>
+  <button class="btn oculto" id="s3" style="width:100%;margin-top:8px">Siguiente ➜</button>
+</section>
+
+<!-- MISIÓN 4 -->
+<section class="mision" id="m4" data-t="Real o falso">
+  <span class="sello">✔ Cumplida</span>
+  <div class="cab"><div class="num">🃏</div><div><small>Misión 4</small><h2>¿Real o falso?</h2></div></div>
+  <p class="ayuda">Desliza la tarjeta: <b>← Falso</b> o <b>Real →</b> (o usa los botones). Aciertos: <span class="contador" id="c4">0</span></p>
+  <div class="mesa" id="mesa"></div>
+  <div class="guia"><span>← FALSO</span><span id="n4"></span><span>REAL →</span></div>
+  <div id="e4"></div>
+  <div class="dosbtn" id="b4" style="margin-top:8px">
+    <button class="btn rojo" id="bF">✘ Falso</button>
+    <button class="btn verde" id="bR">✔ Real</button>
+  </div>
+</section>
+
+<!-- MISIÓN 5 -->
+<section class="mision" id="m5" data-t="Spam">
+  <span class="sello">✔ Cumplida</span>
+  <div class="cab"><div class="num">📨</div><div><small>Misión 5</small><h2>Limpia tu bandeja de spam</h2></div></div>
+  <p>El <b>spam</b> son mensajes que no pediste y llegan a mucha gente: cadenas, falsos premios, préstamos y trabajos "fáciles". Es la puerta de entrada de las estafas.</p>
+  <p class="ayuda">Toca los mensajes que son <b>spam 🚫</b> y luego presiona <b>Revisar</b>.</p>
+  <div class="bandeja" id="band"></div>
+  <button class="btn" id="rev5" style="width:100%;margin-top:10px">Revisar ✔</button>
+  <div id="e5"></div>
+  <div class="nota info oculto" id="t5">🛡️ <b>Qué hacer con el spam:</b> no toques sus enlaces, no reenvíes cadenas, en WhatsApp usa <b>Bloquear y reportar</b>, y en Ajustes → Privacidad → Grupos elige <b>Mis contactos</b>. Nunca instales archivos <b>.apk</b> que te mandan.</div>
+</section>
+
+<!-- MISIÓN 6 -->
+<section class="mision" id="m6" data-t="Contraseña">
+  <span class="sello">✔ Cumplida</span>
+  <div class="cab"><div class="num">🔑</div><div><small>Misión 6</small><h2>Crea una contraseña fuerte</h2></div></div>
+  <p class="ayuda">Escribe una contraseña <b>de ejemplo</b> (no la tuya real). Nada se guarda ni se envía. Logra el nivel <b>"Fuerte"</b> para cumplir la misión.</p>
+  <div class="campo"><input id="pw" type="text" placeholder="Escribe aquí..." autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+  <div class="medidor"><div id="med"></div></div>
+  <div class="nivel"><span>Nivel:</span><span id="niv">—</span></div>
+  <div class="tiempo" id="tiempo">Un delincuente tardaría en adivinarla: <b>—</b></div>
+  <ul class="checks" id="chk">
+    <li data-k="l">12 o más letras</li><li data-k="M">Mayúsculas</li>
+    <li data-k="m">Minúsculas</li><li data-k="n">Números</li>
+    <li data-k="s">Símbolos (! - #)</li><li data-k="c">No es común</li>
+  </ul>
+  <div class="nota info">💡 <b>Truco de la frase:</b> une palabras que solo tú imaginas, con números y símbolos. ¿Sin ideas? Genera una:</div>
+  <div class="gen"><code id="frase">Toca el botón 👉</code><button class="btn" id="genb">🎲 Generar</button></div>
+  <p class="ayuda" style="margin-top:10px">✔ Una contraseña distinta para cada cuenta · ✔ Activa la <b>verificación en dos pasos</b> de WhatsApp (Ajustes → Cuenta) · ✔ No la compartas con nadie, ni con tu enamorado/a.</p>
+</section>
+
+<!-- MISIÓN 7 -->
+<section class="mision" id="m7" data-t="Chat">
+  <span class="sello">✔ Cumplida</span>
+  <div class="cab"><div class="num">💬</div><div><small>Misión 7</small><h2>Simulador: un desconocido te escribe</h2></div></div>
+  <p class="ayuda">Elige qué responderías. ¿Logras salir a salvo?</p>
+  <div class="tel">
+    <div class="barra"><i>🔥</i><div>Soporte FF Oficial 💎<small id="estado">en línea</small></div></div>
+    <div class="chat" id="chat"></div>
+    <div class="resp" id="resp7"></div>
+  </div>
+</section>
+
+<!-- FINAL -->
+<section class="mision" id="fin" data-t="Diploma">
+  <div class="cab"><div class="num">🆘</div><div><small>Si ya caíste</small><h2>No es tu culpa. Haz esto:</h2></div></div>
+  <ol class="pasos">
+    <li><span><b>Cambia tu contraseña</b> y activa la verificación en dos pasos.</span></li>
+    <li><span><b>Avisa a un adulto de confianza</b> o al DECE de tu colegio.</span></li>
+    <li><span>Si hay dinero de por medio, <b>llama a tu banco</b> para bloquear la cuenta.</span></li>
+    <li><span><b>Avisa a tus contactos</b>: "me robaron la cuenta, no respondan".</span></li>
+    <li><span><b>Guarda pruebas</b>: capturas, números y enlaces.</span></li>
+    <li><span><b>Denuncia</b> en la Fiscalía (fiscalia.gob.ec) o llama al <b>911</b>.</span></li>
+  </ol>
+  <div class="nota mal">⚖️ <b>Tampoco seas tú el delincuente:</b> entrar a la cuenta de otra persona sin permiso (aunque sea "de broma"), difundir fotos íntimas de alguien o "prestar" tu cuenta bancaria a desconocidos <b>son delitos</b> en Ecuador.</div>
+
+  <h3 style="margin:18px 0 6px">🎓 Tu diploma</h3>
+  <div class="campo"><input id="nom" type="text" placeholder="Escribe tu nombre" maxlength="40"></div>
+  <div class="diploma">
+    <div class="medalla">🕵️</div>
+    <div style="opacity:.85;font-size:.85rem;letter-spacing:2px">CERTIFICADO DE</div>
+    <h3>Detective Digital</h3>
+    <div style="opacity:.85">otorgado a</div>
+    <div class="nombre" id="dnom">Tu nombre</div>
+    <div class="estrellas" id="dest">☆☆☆☆☆☆☆</div>
+    <div id="dmsg" style="font-weight:700">Completa las misiones para ganar tus estrellas</div>
+  </div>
+  <p class="ayuda" style="text-align:center">📸 Tómale captura a tu diploma cuando tengas las 7 estrellas.</p>
+</section>
+
+<p class="lema">Antes de dar clic, piensa:<br>¿quién me escribe, qué me pide y por qué tanta prisa? 🤔</p>
+</main>
+
+<footer>
+  Charla de ciberseguridad para estudiantes de bachillerato<br>
+  El Esfuerzo · Santo Domingo de los Tsáchilas · 2026<br><br>
+  <button id="reset">Reiniciar misiones</button>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const MIS = ["m1","m2","m3","m4","m5","m6","m7"];
+let hechas = new Set();
+try { hechas = new Set(JSON.parse(localStorage.getItem("qntp") || "[]")); } catch(e) {}
+
+/* ---------- Progreso, aviso y confeti ---------- */
+function pintar() {
+  MIS.forEach(id => $(id).classList.toggle("hecha", hechas.has(id)));
+  $("barra").style.width = (hechas.size / MIS.length * 100) + "%";
+  $("cuenta").textContent = hechas.size + "/7";
+  $("chips").innerHTML = MIS.map((id, i) =>
+    `<a href="#${id}" class="${hechas.has(id) ? "hecho" : ""}">${hechas.has(id) ? "✔" : i + 1} ${$(id).dataset.t}</a>`).join("") +
+    `<a href="#fin">🎓 Diploma</a>`;
+  $("dest").textContent = "★".repeat(hechas.size) + "☆".repeat(MIS.length - hechas.size);
+  $("dmsg").textContent = hechas.size === 7 ? "¡Misión completa! Ya sabes detectar estafas 🏆" : `Llevas ${hechas.size} de 7 misiones`;
+}
+function cumplir(id) {
+  if (hechas.has(id)) return;
+  hechas.add(id);
+  try { localStorage.setItem("qntp", JSON.stringify([...hechas])); } catch(e) {}
+  pintar();
+  aviso(hechas.size === 7 ? "🏆 ¡Eres Detective Digital!" : "⭐ ¡Misión cumplida! +1 estrella");
+  confeti(hechas.size === 7 ? 60 : 25);
+}
+let tt;
+function aviso(t) { const e = $("toast"); e.textContent = t; e.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => e.classList.remove("on"), 2300); }
+function confeti(n) {
+  const em = ["🎉","⭐","✨","💎","🟣","🔵","🟢"];
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement("span");
+    s.className = "conf"; s.textContent = em[i % em.length];
+    s.style.left = Math.random() * 100 + "vw";
+    s.style.animationDuration = 1.6 + Math.random() * 1.6 + "s";
+    s.style.animationDelay = Math.random() * .4 + "s";
+    document.body.appendChild(s); setTimeout(() => s.remove(), 3800);
+  }
+}
+$("reset").onclick = () => { localStorage.removeItem("qntp"); location.reload(); };
+
+/* Animación al aparecer */
+const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add("ver")), { threshold: .08 });
+document.querySelectorAll(".mision").forEach(m => io.observe(m));
+
+/* ---------- Misión 1: 5 P ---------- */
+const P = [["⏰","Prisa","\"Solo hoy\", \"tu cuenta se bloquea en 10 minutos\""],
+           ["🎁","Premio","\"Ganaste un celular\", \"diamantes gratis\""],
+           ["🔐","Pide datos","Tu clave, PIN, el código de 6 dígitos o foto de cédula"],
+           ["🌐","Página rara","El enlace no es el oficial o tiene letras cambiadas"],
+           ["✏️","Problemas de escritura","Faltas de ortografía, \"Estimado cliente\""]];
+$("cartas").innerHTML = P.map(p => `<button class="carta"><div class="in"><div class="cara frente"><span>${p[0]}</span>${p[1]}</div><div class="cara atras"><b>${p[1]}</b>${p[2]}</div></div></button>`).join("");
+document.querySelectorAll(".carta").forEach(c => c.onclick = () => {
+  c.classList.toggle("vuelta"); c.dataset.v = 1;
+  if (document.querySelectorAll(".carta[data-v]").length === 5) setTimeout(() => cumplir("m1"), 600);
+});
+
+/* ---------- Misión 2: caza señales ---------- */
+document.querySelectorAll("#m2 .f").forEach(f => f.onclick = () => {
+  if (f.classList.contains("si")) return;
+  f.classList.add("si");
+  const li = document.createElement("li"); li.textContent = "🚩 " + f.dataset.p; $("p2").appendChild(li);
+  const n = document.querySelectorAll("#m2 .f.si").length;
+  $("c2").textContent = n + "/5";
+  if (n === 5) cumplir("m2");
+});
+
+/* ---------- Misión 3: enlaces ---------- */
+const R3 = [
+  { q:"Quieres entrar a Facebook. ¿Cuál es el real?", ok:1, o:[
+    ["https://","facebook.com.login-seguro.net","/inicio","El sitio es login-seguro.net. 'facebook.com' está al inicio solo para engañarte."],
+    ["https://www.","facebook.com","/login","¡Correcto! El sitio es facebook.com."],
+    ["https://","faceb00k.com","/login","Tiene ceros (00) en vez de letras 'o'."]]},
+  { q:"Te llega un mensaje para consultar una devolución del SRI. ¿Cuál es la página oficial?", ok:2, o:[
+    ["https://","sri-devoluciones.com","/consulta","No es del gobierno: las páginas oficiales de Ecuador terminan en .gob.ec."],
+    ["https://www.sri.gob.ec.","consulta-pagos.net","/","El sitio real es consulta-pagos.net. Lo de antes es un disfraz."],
+    ["https://www.","sri.gob.ec","/","¡Correcto! Termina en .gob.ec y no tiene nada pegado después."]]},
+  { q:"Quieres revisar tu cuenta de Google. ¿Cuál es la buena?", ok:0, o:[
+    ["https://","accounts.google.com","/","¡Correcto! El sitio es google.com."],
+    ["https://accounts.google.","com-verify.info","/","El sitio real es com-verify.info. ¡Mira bien después del último punto antes de la '/'!"],
+    ["https://","g00gle-cuentas.com","/login","Ceros en vez de 'o' y un nombre inventado."]]},
+  { q:"Un amigo te pasa un enlace para descargar \"WhatsApp Gold con funciones secretas\". ¿Cuál es seguro?", ok:1, o:[
+    ["https://","whatsapp-gold.app","/descargar","¡WhatsApp Gold no existe! Es un virus para robar tus datos."],
+    ["Ninguno: instala o actualiza WhatsApp solo desde ","Play Store o App Store","","¡Correcto! Las apps solo desde la tienda oficial."],
+    ["https://","wa-premium-gratis.com","/apk","Un archivo .apk de una página rara puede ser un virus."]]}
+];
+let r3 = 0, ok3 = 0;
+function ronda3() {
+  const r = R3[r3];
+  $("r3").textContent = `Ronda ${r3 + 1} de ${R3.length} · Aciertos: ${ok3}`;
+  $("q3").textContent = r.q; $("e3").innerHTML = ""; $("s3").classList.add("oculto");
+  $("o3").innerHTML = r.o.map((o, i) => `<button class="op" data-i="${i}">${o[0]}<span>${o[1]}</span>${o[2]}<span class="dime oculto">${i === r.ok ? "✔ " : "✘ "}${o[3]}</span></button>`).join("");
+  document.querySelectorAll("#o3 .op").forEach(b => b.onclick = () => elegir3(+b.dataset.i));
+}
+function elegir3(i) {
+  const r = R3[r3];
+  if (!$("s3").classList.contains("oculto")) return;
+  if (i === r.ok) ok3++;
+  document.querySelectorAll("#o3 .op").forEach((b, j) => {
+    b.classList.add(j === r.ok ? "bien" : (j === i ? "malo" : "x"));
+    b.querySelector("span").className = "dom";
+    b.querySelector(".dime").classList.remove("oculto");
+  });
+  $("e3").innerHTML = i === r.ok ? `<div class="nota ok">🎯 ¡Bien visto!</div>` : `<div class="nota mal">😬 ¡Casi te pescan! Mira el resaltado amarillo: ese es el sitio de verdad.</div>`;
+  $("r3").textContent = `Ronda ${r3 + 1} de ${R3.length} · Aciertos: ${ok3}`;
+  $("s3").textContent = r3 < R3.length - 1 ? "Siguiente ➜" : "Terminar";
+  $("s3").classList.remove("oculto");
+}
+$("s3").onclick = () => {
+  r3++;
+  if (r3 < R3.length) return ronda3();
+  $("q3").textContent = ""; $("o3").innerHTML = ""; $("s3").classList.add("oculto");
+  $("e3").innerHTML = `<div class="nota ok">🏁 Lograste <b>${ok3} de ${R3.length}</b>. Recuerda: lo que importa es lo que está justo antes de la primera "/".</div><button class="btn sec" onclick="r3=0;ok3=0;ronda3()">🔄 Jugar otra vez</button>`;
+  cumplir("m3");
+};
+ronda3();
+
+/* ---------- Misión 4: deslizar ---------- */
+const R4 = [
+  { a:"Número desconocido", ic:"❓", t:"¡Felicidades! 🎉 Ganaste 5000 diamantes de Free Fire. Ingresa tu usuario y contraseña en free-diamantes-ff.com", r:false, e:"Premio + pide tu contraseña + página que no es oficial." },
+  { a:"Andrés (compañero)", ic:"🙂", t:"Hola, te mandé un código de 6 dígitos por error, ¿me lo pasas porfa? 🙏", r:false, e:"Ese código es para entrar a TU WhatsApp. A Andrés probablemente ya le robaron la cuenta." },
+  { a:"Profe Carlos · Grupo del curso", ic:"📚", t:"Chicos, mañana no hay clases por la minga. Confirmen que leyeron 👍", r:true, e:"Persona conocida, grupo de siempre, no pide datos, dinero ni enlaces." },
+  { a:"SMS", ic:"🚗", t:"ANT: Tiene una multa pendiente. Pague HOY con 70% de descuento en ant-multas-pago.com", r:false, e:"Prisa + descuento + página rara. Las páginas del gobierno terminan en .gob.ec." },
+  { a:"Número desconocido", ic:"❓", t:"Hola mami, se me dañó el celular, este es mi número nuevo. Necesito $80 urgente 😢", r:false, e:"Estafa del 'familiar con número nuevo'. Llama al número de siempre antes de mandar dinero." },
+  { a:"WhatsApp (aviso)", ic:"🔒", t:"El código de seguridad de tu contacto cambió. Toca para más información.", r:true, e:"Es un aviso normal cuando alguien cambia de celular. No te pide nada." },
+  { a:"Grupo 'Trabajos Santo Domingo'", ic:"💰", t:"Gana $40 diarios dando likes en TikTok desde casa. Solo paga $10 de inscripción.", r:false, e:"Nadie paga por dar likes. Si te piden dinero primero, es estafa." },
+  { a:"Llamada · \"Tu banco\"", ic:"🏦", t:"Detectamos un movimiento sospechoso. Para bloquearlo, díganos el código que le acaba de llegar.", r:false, e:"El banco NUNCA pide códigos ni claves. Cuelga y llama tú al número de tu tarjeta." }
+];
+let i4 = 0, ok4 = 0, bloq4 = false;
+function carta4() {
+  if (i4 >= R4.length) {
+    $("mesa").innerHTML = `<div class="tarj" style="align-items:center;justify-content:center;text-align:center;cursor:default"><div style="font-size:3rem">${ok4 >= 7 ? "🏆" : ok4 >= 5 ? "👏" : "📚"}</div><div style="font-size:1.3rem;font-weight:800">${ok4} de ${R4.length} aciertos</div><div class="ayuda">${ok4 >= 7 ? "¡Nadie te pesca!" : "Repasa las 5 P y vuelve a intentar"}</div><button class="btn sec" onclick="i4=0;ok4=0;$('c4').textContent=0;$('b4').classList.remove('oculto');carta4()">🔄 Otra vez</button></div>`;
+    $("b4").classList.add("oculto"); $("n4").textContent = ""; $("e4").innerHTML = "";
+    cumplir("m4"); return;
+  }
+  const c = R4[i4];
+  $("n4").textContent = `${i4 + 1} / ${R4.length}`;
+  $("mesa").innerHTML = `<div class="tarj" id="tj"><div class="app"><i>${c.ic}</i>${c.a}</div><div class="txt">${c.t}</div><div class="sel l">FALSO</div><div class="sel r">REAL</div></div>`;
+  bloq4 = false; arrastre($("tj"));
+}
+function resp4(dijoReal) {
+  if (bloq4) return; bloq4 = true;
+  const c = R4[i4], bien = dijoReal === c.r, tj = $("tj");
+  if (bien) ok4++;
+  $("c4").textContent = ok4;
+  tj.style.transition = "transform .45s, opacity .45s";
+  tj.style.transform = `translateX(${dijoReal ? 420 : -420}px) rotate(${dijoReal ? 25 : -25}deg)`;
+  tj.style.opacity = 0;
+  $("e4").innerHTML = `<div class="nota ${bien ? "ok" : "mal"}">${bien ? "✔ ¡Bien!" : "✘ ¡Ups!"} Era <b>${c.r ? "REAL" : "FALSO"}</b>. ${c.e}</div>`;
+  setTimeout(() => { i4++; carta4(); }, 1100);
+}
+function arrastre(el) {
+  let x0 = null, dx = 0;
+  el.addEventListener("pointerdown", e => { x0 = e.clientX; el.setPointerCapture(e.pointerId); el.style.transition = "none"; });
+  el.addEventListener("pointermove", e => {
+    if (x0 === null) return; dx = e.clientX - x0;
+    el.style.transform = `translateX(${dx}px) rotate(${dx / 15}deg)`;
+    el.querySelector(".r").style.opacity = Math.max(0, dx / 100);
+    el.querySelector(".l").style.opacity = Math.max(0, -dx / 100);
+  });
+  const fin = () => {
+    if (x0 === null) return; x0 = null;
+    if (Math.abs(dx) > 90) resp4(dx > 0);
+    else { el.style.transition = "transform .3s"; el.style.transform = ""; el.querySelectorAll(".sel").forEach(s => s.style.opacity = 0); }
+    dx = 0;
+  };
+  el.addEventListener("pointerup", fin); el.addEventListener("pointercancel", fin);
+}
+$("bF").onclick = () => resp4(false);
+$("bR").onclick = () => resp4(true);
+carta4();
+
+/* ---------- Misión 5: bandeja ---------- */
+const R5 = [
+  ["👩","Mamá","¿Ya comiste, mijo? 🍲",false],
+  ["🎁","+593 99 000 1122","GANASTE un celular!! Reclámalo aquí: bit.ly/premio-ya",true],
+  ["⛓️","Grupo Familia","Reenvía este mensaje a 10 grupos o WhatsApp empezará a cobrarte",true],
+  ["📚","Profe Carlos","Mañana traer el cuaderno de Química",false],
+  ["💸","Préstamos YA","Préstamo sin requisitos en 5 minutos, solo envía foto de tu cédula",true],
+  ["⚽","Andrea","¿Vamos a la cancha a las 4?",false],
+  ["💼","Empleo Fácil","Gana $500 semanales desde casa, sin experiencia. Escríbenos",true]
+];
+$("band").innerHTML = R5.map((m, i) => `<button class="correo" data-i="${i}"><span class="av">${m[0]}</span><span class="cu"><b>${m[1]}</b>${m[2]}</span><span class="mk">🚫</span></button>`).join("");
+document.querySelectorAll(".correo").forEach(c => c.onclick = () => { c.classList.toggle("marcado"); c.classList.remove("acierto", "error"); });
+$("rev5").onclick = () => {
+  let ok = 0;
+  document.querySelectorAll(".correo").forEach(c => {
+    const bien = c.classList.contains("marcado") === R5[c.dataset.i][3];
+    c.classList.remove("acierto", "error"); void c.offsetWidth;
+    c.classList.add(bien ? "acierto" : "error"); if (bien) ok++;
+  });
+  if (ok === R5.length) { $("e5").innerHTML = `<div class="nota ok">🧹 ¡Bandeja limpia! Encontraste todo el spam.</div>`; $("t5").classList.remove("oculto"); cumplir("m5"); }
+  else $("e5").innerHTML = `<div class="nota mal">Tienes ${ok} de ${R5.length} bien. Los bordes rojos están mal: revísalos y vuelve a intentar.</div>`;
+};
+
+/* ---------- Misión 6: contraseña ---------- */
+const comunes = ["123456","12345678","123456789","password","contraseña","contrasena","qwerty","111111","000000","abc123","iloveyou","teamo","freefire","ecuador","futbol","1234567890","admin"];
+function tiempoTexto(s) {
+  if (s < 1) return "¡menos de 1 segundo! 😱";
+  const u = [["siglos",3.15e9],["años",3.15e7],["días",86400],["horas",3600],["minutos",60],["segundos",1]];
+  for (const [n, v] of u) if (s >= v) { const x = s / v; return (x > 1e6 ? "millones de " + n : Math.round(x).toLocaleString("es") + " " + n); }
+}
+$("pw").addEventListener("input", e => {
+  const v = e.target.value, low = v.toLowerCase();
+  const c = { l: v.length >= 12, M: /[A-ZÁÉÍÓÚÑ]/.test(v), m: /[a-záéíóúñ]/.test(v), n: /\d/.test(v), s: /[^A-Za-z0-9ÁÉÍÓÚÑáéíóúñ\s]/.test(v),
+              c: v.length > 0 && !comunes.some(w => low.includes(w)) && !/^[a-záéíóúñ]+(19|20)?\d{2,4}$/i.test(v) };
+  document.querySelectorAll("#chk li").forEach(li => li.classList.toggle("ok", c[li.dataset.k]));
+  let pool = (c.m ? 26 : 0) + (c.M ? 26 : 0) + (c.n ? 10 : 0) + (c.s ? 20 : 0) || 1;
+  let seg = Math.pow(pool, v.length) / 1e10;          // ~10 mil millones de intentos por segundo
+  if (!c.c) seg = Math.min(seg, 0.5);
+  let s = Object.values(c).filter(Boolean).length + (v.length >= 16 ? 1 : 0);
+  if (!c.c || v.length < 8) s = Math.min(s, 2);
+  const N = [["—","#e2e8f0",0],["Muy débil","#dc2626",12],["Muy débil","#dc2626",22],["Débil","#ea580c",40],["Regular","#f59e0b",58],["Buena","#84cc16",78],["Fuerte","#16a34a",92],["Muy fuerte","#15803d",100]];
+  const n = v.length ? N[Math.max(1, s)] : N[0];
+  $("niv").textContent = n[0]; $("niv").style.color = n[1];
+  $("med").style.width = n[2] + "%"; $("med").style.background = n[1];
+  $("tiempo").innerHTML = "Un delincuente tardaría en adivinarla: <b>" + (v.length ? tiempoTexto(seg) : "—") + "</b>";
+  if (s >= 6) cumplir("m6");
+});
+const PAL = ["Gato","Platano","Cacao","Rio","Luna","Cafe","Bicicleta","Guitarra","Mango","Lluvia","Tortuga","Volcan","Estrella","Maiz","Naranja","Colibri","Pelota","Arcoiris","Pinguino","Tambor","Cometa","Yuca","Loro","Hamaca"];
+const SIM = ["!","-","#","*","?","+"];
+$("genb").onclick = () => {
+  const r = a => a[Math.floor(Math.random() * a.length)];
+  const f = [r(PAL), r(PAL), r(PAL)].join(r(SIM)) + r(SIM) + (10 + Math.floor(Math.random() * 90));
+  $("frase").textContent = f;
+  aviso("💡 Úsala de inspiración, no tal cual");
+};
+
+/* ---------- Misión 7: chat ---------- */
+const CH = {
+  ini:  { el:["¡Hola! 👋 Somos el soporte oficial de Free Fire.","Tu cuenta fue seleccionada para recibir 10.000 diamantes GRATIS 💎💎"],
+          op:[["¡Qué bien! ¿Qué tengo que hacer?","datos"],["¿Quién eres? Yo no pedí nada 🤨","prisa"]] },
+  prisa:{ el:["Somos el equipo oficial 😊 La promo termina en 5 minutos ⏰","¡Apúrate o pierdes tu premio!"],
+          op:[["Ah bueno, dime qué hago","datos"],["Mucha prisa… eso es una señal de estafa. Bloquear y reportar 🚫","bien"]] },
+  datos:{ el:["Solo envíanos tu usuario, tu contraseña y el código de 6 dígitos que te llegará por SMS 😉"],
+          op:[["Ok, mi usuario es… y el código es…","mal"],["Ninguna empresa pide mi contraseña ni códigos. Te voy a bloquear 🚫","bien"]] },
+  mal:  { fin:false, el:["Gracias 😈"], sis:"😱 <b>Te robaron la cuenta.</b> Pidió tu contraseña y el código, ofreció un premio y te apuró. Las empresas reales <b>nunca</b> piden eso." },
+  bien: { fin:true, sis:"🛡️ <b>¡Bien hecho!</b> Detectaste el engaño: premio gratis, prisa y pedido de datos. Bloquear y reportar fue lo correcto." }
+};
+function burbuja(t, cl) { const b = document.createElement("div"); b.className = "b " + cl; b.innerHTML = t; $("chat").appendChild(b); $("chat").scrollTop = 1e6; }
+function escribe(on) {
+  const x = $("chat").querySelector(".escribe"); if (x) x.remove();
+  $("estado").textContent = on ? "escribiendo..." : "en línea";
+  if (on) { const d = document.createElement("div"); d.className = "escribe"; d.innerHTML = "<span></span><span></span><span></span>"; $("chat").appendChild(d); $("chat").scrollTop = 1e6; }
+}
+async function nodo(k) {
+  const n = CH[k]; $("resp7").innerHTML = "";
+  for (const t of (n.el || [])) { escribe(true); await new Promise(r => setTimeout(r, 900)); escribe(false); burbuja(t, "el"); }
+  if (n.sis) {
+    await new Promise(r => setTimeout(r, 400));
+    burbuja(n.sis, "sis");
+    if (n.fin) { $("estado").textContent = "bloqueado 🚫"; cumplir("m7"); }
+    $("resp7").innerHTML = `<button onclick="iniChat()">🔄 Volver a intentar</button>`;
+    return;
+  }
+  $("resp7").innerHTML = n.op.map(o => `<button data-k="${o[1]}">${o[0]}</button>`).join("");
+  $("resp7").querySelectorAll("button").forEach((b, i) => b.onclick = () => { burbuja(n.op[i][0], "yo"); nodo(b.dataset.k); });
+}
+let chatIniciado = false;
+function iniChat() { $("chat").innerHTML = ""; nodo("ini"); }
+new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting && !chatIniciado) { chatIniciado = true; iniChat(); o.disconnect(); } }), { threshold: .4 }).observe($("m7"));
+
+/* ---------- Diploma ---------- */
+$("nom").addEventListener("input", e => $("dnom").textContent = e.target.value.trim() || "Tu nombre");
+
+pintar();
+</script>
+</body>
+</html>
